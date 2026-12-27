@@ -1,0 +1,90 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oneclick-harness"
+version = "0.1.0"
+description = "One-line, model-adaptive, production-grade AI Agent Harness — plug in any model key and tool folder for automatic pricing-cliff context control, prompt-cache breakpoint synergy, 400 self-healing, stream firewall, cheapest-first failover, zero-cache-busting MCP discovery, idempotent interrupts, and budgeted subagents."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "LatentStack Contributors" }
+]
+keywords = [
+    "ai-agent",
+    "agent-harness",
+    "llm",
+    "mcp",
+    "prompt-caching",
+    "openai",
+    "anthropic",
+    "gemini",
+    "deepseek",
+    "context-management",
+    "human-in-the-loop",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+]
+dependencies = [
+    "pydantic>=2.7.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.60.0"]
+anthropic = ["anthropic>=0.45.0"]
+gemini = ["google-genai>=1.0.0"]
+mcp = ["httpx>=0.27.0"]
+all = [
+    "openai>=1.60.0",
+    "anthropic>=0.45.0",
+    "google-genai>=1.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+    "mypy>=1.11.0",
+    "openai>=1.60.0",
+    "anthropic>=0.45.0",
+    "google-genai>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/lxb12123/oneclick-harness"
+Repository = "https://github.com/lxb12123/oneclick-harness"
+Issues = "https://github.com/lxb12123/oneclick-harness/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oneclick_harness"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
