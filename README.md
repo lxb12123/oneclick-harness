@@ -1,6 +1,6 @@
 # OneClick Harness (`oneclick-harness`)
 
-[中文文档](./README.zh-CN.md)
+[中文文档](https://github.com/lxb12123/oneclick-harness/blob/main/README.zh-CN.md)
 
 **One line. One API key. Drop in your tool folder.**  
 A model-adaptive, zero-graph-boilerplate Python AI Agent Harness built on official vendor SDKs (`openai`, `anthropic`, `google-genai`) — combining **Strands-clean layered extensibility** with **production-hardened internals**: live pricing-cliff context control, prompt-cache breakpoint synergy, frozen-core zero-cache-busting MCP discovery, 4-level HTTP 400 self-healing, character-level `<think>`/DSML stream firewall, cheapest-first multi-key failover, `call_id`-granular idempotent `Interrupt/Resume`, and budgeted subagents.
