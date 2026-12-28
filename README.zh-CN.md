@@ -2,7 +2,7 @@
 
 [English README](./README.md)
 
-**一句话，一个模型 Key，扔进你的工具文件夹，直接跑生产级 Agent。**
+**一句提示词，一个模型 Key，扔进你的工具文件夹，直接跑生产级 Agent。**
 
 `oneclick-harness` 是一套基于官方 Python SDK（`openai`、`anthropic`、`google-genai`）构建的**万模自适应、零图编排负担的一键式 AI Agent Harness**。它采用 AWS Strands 风格的清晰分层契约与生命周期插槽，但彻底重写并升级了底层核心：**双层自适应尺子（自动识别 200K 价格悬崖与缓存价差）、冻结顶层零缓存击穿 MCP 发现、`read_artifact` 切片/JSONPath 精准回捞、全厂商 HTTP 400 四级自愈、字符级 `<think>`/DSML 流式防火墙、多 Key 熔断与最便宜优先故障分流、`call_id` 粒度幂等中断续跑，以及预算切片 Subagent。**
 
