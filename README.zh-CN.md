@@ -1,8 +1,36 @@
-# OneClick Harness（`oneclick-harness`）
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/hero-banner.png" alt="OneClick Harness — 一句提示词，一个模型 Key，扔进你的工具文件夹" width="100%" />
+</p>
 
-[English README](./README.md)
+<h1 align="center">OneClick Harness（<code>oneclick-harness</code>）</h1>
 
-**一句提示词，一个模型 Key，扔进你的工具文件夹，直接跑生产级 Agent。**
+<p align="center">
+  <strong>一句提示词，一个模型 Key，扔进你的工具文件夹，直接跑生产级 Agent。</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/lxb12123/oneclick-harness/actions/workflows/ci.yml"><img src="https://github.com/lxb12123/oneclick-harness/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-141413?style=flat-square&labelColor=57554F" alt="Python 3.10+" /></a>
+  <a href="https://github.com/lxb12123/oneclick-harness/releases"><img src="https://img.shields.io/badge/version-v0.1.0-C84B28?style=flat-square&labelColor=141413" alt="Version v0.1.0" /></a>
+  <a href="https://github.com/lxb12123/oneclick-harness/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-141413?style=flat-square&labelColor=57554F" alt="License: MIT" /></a>
+  <a href="https://github.com/lxb12123/oneclick-harness/stargazers"><img src="https://img.shields.io/github/stars/lxb12123/oneclick-harness?style=flat-square&color=141413&labelColor=57554F" alt="GitHub Stars" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/SDKs-OpenAI%20%C2%B7%20Anthropic%20%C2%B7%20Gemini-141413?style=flat-square&labelColor=57554F" alt="Official SDKs" />
+  <img src="https://img.shields.io/badge/Compatible-DeepSeek%20%C2%B7%20Qwen%20%C2%B7%20Kimi%20%C2%B7%20Ollama-141413?style=flat-square&labelColor=57554F" alt="OpenAI-Compat" />
+  <img src="https://img.shields.io/badge/MCP-Frozen--Core%20Deferred-C84B28?style=flat-square&labelColor=141413" alt="MCP Native" />
+</p>
+
+<p align="center">
+  <a href="./README.md">🇬🇧 English README</a> ·
+  <a href="#10-秒上手">⚡ 10 秒上手</a> ·
+  <a href="#全景架构图">🏗️ 全景架构</a> ·
+  <a href="#基础-harness-设计8-大标准模块对比-aws-strands">🧩 8 大模块对比 AWS Strands</a> ·
+  <a href="#核心工程高光相比常规-harness-与-aws-strands-的硬核优化">✨ 核心高光</a>
+</p>
+
+---
 
 `oneclick-harness` 是一套基于官方 Python SDK（`openai`、`anthropic`、`google-genai`）构建的**万模自适应、零图编排负担的一键式 AI Agent Harness**。它采用 AWS Strands 风格的清晰分层契约与生命周期插槽，但彻底重写并升级了底层核心：**双层自适应尺子（自动识别 200K 价格悬崖与缓存价差）、冻结顶层零缓存击穿 MCP 发现、`read_artifact` 切片/JSONPath 精准回捞、全厂商 HTTP 400 四级自愈、字符级 `<think>`/DSML 流式防火墙、多 Key 熔断与最便宜优先故障分流、`call_id` 粒度幂等中断续跑，以及预算切片 Subagent。**
 
@@ -151,6 +179,10 @@ flowchart TB
 ## 基础 Harness 设计（8 大标准模块，对比 AWS Strands）
 
 OneClick Harness 继承了 **AWS Strands Agents** 最干净的**控制面范式**（模型驱动极简单主循环、类型化 Hook、确定性 `Steering`、`Interrupt` 审批与原生 MCP），围绕一个完整生产级 Agent Harness 的 **8 大核心模块**做了系统重构：
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/harness-blueprint.png" alt="OneClick Harness — 8 大核心模块架构蓝图" width="100%" />
+</p>
 
 | Harness 模块 | OneClick Harness 的基础设计 | 对比 AWS Strands Agents 的核心差异 |
 | :--- | :--- | :--- |

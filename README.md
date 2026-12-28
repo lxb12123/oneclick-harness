@@ -1,8 +1,37 @@
-# OneClick Harness (`oneclick-harness`)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/hero-banner.png" alt="OneClick Harness — One Prompt, One API Key, Drop In Your Tool Folder" width="100%" />
+</p>
 
-[中文文档](https://github.com/lxb12123/oneclick-harness/blob/main/README.zh-CN.md)
+<h1 align="center">OneClick Harness (<code>oneclick-harness</code>)</h1>
 
-**One line. One API key. Drop in your tool folder.**  
+<p align="center">
+  <strong>One prompt. One API key. Drop in your tool folder. Run a production AI Agent.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/lxb12123/oneclick-harness/actions/workflows/ci.yml"><img src="https://github.com/lxb12123/oneclick-harness/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-141413?style=flat-square&labelColor=57554F" alt="Python 3.10+" /></a>
+  <a href="https://github.com/lxb12123/oneclick-harness/releases"><img src="https://img.shields.io/badge/version-v0.1.0-C84B28?style=flat-square&labelColor=141413" alt="Version v0.1.0" /></a>
+  <a href="https://github.com/lxb12123/oneclick-harness/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-141413?style=flat-square&labelColor=57554F" alt="License: MIT" /></a>
+  <a href="https://github.com/lxb12123/oneclick-harness/stargazers"><img src="https://img.shields.io/github/stars/lxb12123/oneclick-harness?style=flat-square&color=141413&labelColor=57554F" alt="GitHub Stars" /></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/SDKs-OpenAI%20%C2%B7%20Anthropic%20%C2%B7%20Gemini-141413?style=flat-square&labelColor=57554F" alt="Official SDKs" />
+  <img src="https://img.shields.io/badge/Compatible-DeepSeek%20%C2%B7%20Qwen%20%C2%B7%20Kimi%20%C2%B7%20Ollama-141413?style=flat-square&labelColor=57554F" alt="OpenAI-Compat" />
+  <img src="https://img.shields.io/badge/MCP-Frozen--Core%20Deferred-C84B28?style=flat-square&labelColor=141413" alt="MCP Native" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/lxb12123/oneclick-harness/blob/main/README.zh-CN.md">🇨🇳 中文文档</a> ·
+  <a href="#10-second-quickstart">⚡ Quickstart</a> ·
+  <a href="#architecture-overview">🏗️ Architecture</a> ·
+  <a href="#foundational-harness-design-8-core-pillars-vs-aws-strands">🧩 8 Pillars vs. AWS Strands</a> ·
+  <a href="#signature-engineering-highlights">✨ Highlights</a>
+</p>
+
+---
+
 A model-adaptive, zero-graph-boilerplate Python AI Agent Harness built on official vendor SDKs (`openai`, `anthropic`, `google-genai`) — combining **Strands-clean layered extensibility** with **production-hardened internals**: live pricing-cliff context control, prompt-cache breakpoint synergy, frozen-core zero-cache-busting MCP discovery, 4-level HTTP 400 self-healing, character-level `<think>`/DSML stream firewall, cheapest-first multi-key failover, `call_id`-granular idempotent `Interrupt/Resume`, and budgeted subagents.
 
 ---
@@ -183,6 +212,10 @@ sequenceDiagram
 ## Foundational Harness Design (8 Core Pillars vs. AWS Strands)
 
 OneClick Harness builds on the same clean **control-plane philosophy** popularized by **AWS Strands Agents** (a model-driven single loop with typed hooks, deterministic steering, interrupts, and native MCP), and systematically hardens all **8 standard pillars of a production Agent Harness**:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/harness-blueprint.png" alt="OneClick Harness — 8 Foundational Pillars Architectural Blueprint" width="100%" />
+</p>
 
 | Harness Pillar | OneClick Harness Design | Key Difference vs. AWS Strands |
 | :--- | :--- | :--- |
