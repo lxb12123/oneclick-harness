@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/oneclick-harness/"><img src="https://img.shields.io/pypi/v/oneclick-harness?style=flat-square&color=C84B28&labelColor=141413" alt="PyPI version" /></a>
   <a href="https://github.com/lxb12123/oneclick-harness/actions/workflows/ci.yml"><img src="https://github.com/lxb12123/oneclick-harness/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-141413?style=flat-square&labelColor=57554F" alt="Python 3.10+" /></a>
-  <a href="https://github.com/lxb12123/oneclick-harness/releases"><img src="https://img.shields.io/badge/version-v0.1.0-C84B28?style=flat-square&labelColor=141413" alt="Version v0.1.0" /></a>
   <a href="https://github.com/lxb12123/oneclick-harness/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-141413?style=flat-square&labelColor=57554F" alt="License: MIT" /></a>
   <a href="https://github.com/lxb12123/oneclick-harness/stargazers"><img src="https://img.shields.io/github/stars/lxb12123/oneclick-harness?style=flat-square&color=141413&labelColor=57554F" alt="GitHub Stars" /></a>
 </p>
@@ -23,6 +23,7 @@
 </p>
 
 <p align="center">
+  <a href="https://pypi.org/project/oneclick-harness/">📦 PyPI</a> ·
   <a href="https://github.com/lxb12123/oneclick-harness/blob/main/README.zh-CN.md">🇨🇳 中文文档</a> ·
   <a href="#10-second-quickstart">⚡ Quickstart</a> ·
   <a href="#architecture-overview">🏗️ Architecture</a> ·
