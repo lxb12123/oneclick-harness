@@ -171,7 +171,7 @@ sequenceDiagram
 | **Live Pricing-Cliff Context Control (`models.dev + LiteLLM` Data Ruler)** | Fixed heuristics | Manual reducers | Manual | **Auto-detects `*_above_200k` cliffs** |
 | **Anthropic `cache_control` vs `defer_loading` HTTP 400 Prevention** | Separate layers | Manual | Manual | **Structurally conflict-free** |
 | **Zero-Cache-Busting MCP Discovery (Frozen Top-Level `tools`)** | Injects all tools upfront | Manual | Manual | **Frozen Core + Tail Schema Dispatch** |
-| **Cross-Provider Reasoning Isolation & 4-Level HTTP 400 Self-Healing** | Cross-model bugs (`#1993`) | Manual | Basic | **10 Vendor Families + Auto-Recovery** |
+| **Cross-Provider Reasoning Isolation & 4-Level HTTP 400 Self-Healing** | Cross-model bugs (`#1993`) | Manual | Basic | **10+ Vendor Families + Auto-Recovery** |
 | **Char-Level `<think>` / DSML Stream Firewall + Rescue** | None | None | None | **0-leak sliding window + rescue** |
 | **Bulky Output Recall Without Re-Bloating Context** | Whole-blob `retrieve_context` | Manual | Manual | **Precision `read_artifact` (JSONPath/grep/slice)** |
 | **Parallel Tool `call_id` Idempotent Interrupt/Resume (No Graph Required)** | Partial snapshot issues | Requires DAG graph | External workflow | **Lightweight Turn Transaction Log** |
@@ -180,15 +180,52 @@ sequenceDiagram
 
 ---
 
-## Core Engineering Highlights
+## Foundational Harness Design (8 Core Pillars vs. AWS Strands)
 
-1. **Dual-Layer Adaptive Ruler (Zero Hardcoded Model Tables)**
-   - **Data Ruler**: merges `models.dev` + `BerriAI/litellm` (with 0ms bundled offline snapshot + 6h disk cache) to auto-extract `max_input`, `max_output`, real-time USD pricing, `cache_read_ratio`, `cache_write_ratio`, and **`pricing_cliff_tokens`** from `*_above_200k_tokens` fields.
-   - **Family Protocol Ruler**: encodes wire-level rules across 6+ families — Anthropic explicit breakpoints, OpenAI `prompt_cache_key`, Gemini `cached_content` & `thought_signature`, DeepSeek intra-turn `reasoning_content`, and **Kimi K3 verbatim multi-turn reasoning replay**.
-2. **Frozen Core + Ephemeral Dispatch (Zero Cache-Busting MCP)**
-   - Dynamically appending discovered MCP tools to the top-level `tools` array invalidates 100% of your prior KV Prefix Cache. OneClick Harness keeps top-level `tools` frozen across all turns: `search_tools` returns schemas into the tail `tool_result`, and `call_deferred_tool` validates & executes them through the exact same Hooks and Approval Gates.
-3. **Official SDKs Without Losing Control**
-   - Every official SDK (`AsyncOpenAI`, `AsyncAnthropic`, `google.genai.Client`) runs with `max_retries=0`, handing full retry, key rotation, circuit-breaker cooldown, and cheapest-first failover ownership to `FailoverRouter`, while using `extra_body` / `model_extra` escape hatches for non-standard vendor reasoning fields.
+OneClick Harness builds on the same clean **control-plane philosophy** popularized by **AWS Strands Agents** (a model-driven single loop with typed hooks, deterministic steering, interrupts, and native MCP), and systematically hardens all **8 standard pillars of a production Agent Harness**:
+
+| Harness Pillar | OneClick Harness Design | Key Difference vs. AWS Strands |
+| :--- | :--- | :--- |
+| **1. Agent Loop** | Single model-driven loop with a 3-phase convergence FSM (`explore → converge → synthesize`, with proxy-safe `tool_choice="none"` flattening) and read/write concurrency (`parallel` reads via `asyncio.gather`, `serial` writes in order). | Same zero-DAG simplicity, plus built-in convergence narrowing (`commit_tool_name`) and read/write concurrency separation. |
+| **2. Context Engineering** | Driven by a live **Dual-Layer Adaptive Ruler** (`models.dev + LiteLLM + 0ms snapshot`), enforcing `min(max_input × rot_ratio, pricing_cliff × 0.90)`, strict **Append-Only 3-slot layout** (static `system` → hot turns → tail dynamic blocks), cache-write ROI planning, and 5-stage overflow defense. | Replaces Strands' static sliding-window / summarization `ConversationManager` with live `200K` pricing-cliff, Context Rot, and `1.25x` cache-write economics awareness. |
+| **3. Memory** | **4-tier memory:** Working/Episodic (4-section rolling brief + `<archived_turn_index>` + zero-cost `"turn N"` recall + `read_archived_turn`), Pinned `<session_facts>` (survives compaction), Externalized Artifact Memory (`ArtifactStore`), and Cross-Session User Memory (pluggable `MemoryBackend` + zero-dep `FileMemoryBackend` + `2s` **Fail-Open** `FailOpenMemoryManager`). | 100% vendor-neutral (no AWS AgentCore Memory / S3 lock-in); strictly **tail-injected** so dynamic memory never busts KV Prefix Cache, and fail-open so outages never crash the loop. |
+| **4. Tools, MCP & Skills** | One-click `scan="./my_tools"` auto-discovery (`.py` plain functions / `@tool` / LangChain & FastMCP duck-typing + Cursor/Claude `mcp.json` + progressive `SKILL.md` via `load_skill`), backed by a **Frozen-Core Deferred Catalog** and native async JSON-RPC 2.0 `MCPClient` (Streamable HTTP/SSE & `stdio`). | Zero manual tool/MCP wiring; freezes top-level `tools` (`≤5–7` core tools) instead of injecting all MCP schemas upfront, preventing prompt bloat and cache busting. |
+| **5. Control Plane** *(Hooks / Steering / Guardrails)* | 6 typed lifecycle hooks + `@agent.before_tool` decorators, 3-state deterministic `Steering` (`Proceed / Guide / Interrupt`), built-in `ApprovalGateHook` & anti-loop `DuplicateToolCallGuardHook`, protocol-safe `append_harness_steering_note`, and 5-state char-level `StreamMarkupGuard`. | Shares typed hooks & steering ergonomics, while adding protocol-safe steering (preserves intra-turn reasoning chains) and a 0-false-positive `<think>`/DSML stream firewall + rescue parser. |
+| **6. Checkpointing & HITL** | `TurnCheckpoint` persists an atomic per-`call_id` transaction state machine (`pending / completed / awaiting_approval / rejected`) + cached results to disk (`FileCheckpointStore` `.tmp → replace`) after every step; supports `parent_checkpoint_id` replay and nested subagent interrupt bubbling. | Eliminates parallel-batch duplicate re-execution in coarse turn snapshots — guarantees **zero duplicate side-effects** across process restarts without a graph engine. |
+| **7. Subagents** | `delegate_subagent` spawns an isolated empty context, atomically slices `max_steps` & `max_usd` from parent `BudgetSlice` (**refunding unspent USD** on completion), defaults to the cheapest `economy` model tier, caps recursion depth, returns summaries + `artifact_id`s, and bubbles child interrupts. | Prevents unbounded subagent spend with atomic budget slicing + unused-budget refunds, cheapest-tier exploration routing, and seamless nested interrupt bubbling. |
+| **8. Model Layer, Router & FinOps** | Wraps official `openai`, `anthropic`, and `google-genai` SDKs at `max_retries=0` with `extra_body`/`model_extra` escape hatches; `FailoverRouter` + `BudgetStore` handle multi-key rotation, circuit breakers, live-priced cheapest-first failover, `85%` soft-cap degrade, and 4-level HTTP 400 recovery. | Eliminates cross-provider reasoning crashes (e.g., `#1993`) via `source_provider` isolation and builds FinOps failover & multi-proxy self-healing straight into Python (no external gateway required). |
+
+---
+
+## Signature Engineering Highlights
+
+Beyond completing all 8 Harness pillars, four deep optimizations make OneClick Harness stand out in real production (and directly address gaps in AWS Strands and conventional harnesses):
+
+### 1. Dual-Layer Adaptive Ruler & Cache-Economics Synergy
+- **Why:** Hardcoded limits go stale fast, and advertised `1M` windows hide two silent traps — **200K 2× pricing cliffs** (Claude / Gemini Pro) and **Context Rot** — while blind prompt caching wastes Anthropic/Qwen's `1.25x` cache-write surcharge on one-off chats.
+- **Optimization:** Merges live `models.dev` + `BerriAI/litellm` (**0ms bundled offline snapshot + 6h disk cache**) with wire protocol rules across 10+ families (Anthropic breakpoints, OpenAI `prompt_cache_key` + TTL, Gemini `cached_content` & `thought_signature`, DeepSeek intra-turn reasoning, **Kimi K3 verbatim multi-turn replay**). Automatically computes each model's sweet-spot ceiling `min(max_input × rot_ratio, pricing_cliff × 0.90)`, skips unprofitable cache writes on tiny chats, and pins Anthropic `cache_control` strictly to the **last non-deferred tool** (structurally preventing the `defer_loading` + `cache_control` HTTP 400 conflict).
+- **vs. AWS Strands:** Static thresholds and separate caching/tool layers → live billing-aware sweet-spot sizing and conflict-free caching by construction.
+
+### 2. 5-Stage Tool & Context Overflow Defense (Protect KV Cache, Never Re-Bloat)
+- **Why:** Context overflows hit at five distinct points — tool mounting, bulky single-tool outputs, multi-step loops, long sessions, and real upstream `400/413` errors. Every stage needs the lightest intervention that keeps the prefix **Append-Only** and never re-bloats on recall:
+
+| Stage | Trigger | How OneClick Harness Handles It | vs. AWS Strands / Naive Harnesses |
+| :--- | :--- | :--- | :--- |
+| **1. Tool Mount** *(Frozen Core)* | `> 5–7` core tools or any MCP server | Excess & MCP tools move to Deferred Catalog; top-level `tools` stays **100% frozen**. `search_tools` injects schemas into tail `tool_result`; `call_deferred_tool` runs through the same Hooks & Approval Gates. | Avoids upfront MCP schema bloat & 100% KV Cache invalidation from dynamic tool injection. |
+| **2. Tool Return** *(Artifact Offload)* | Single tool output `> 1,500` tokens | Offloads full payload to `ArtifactStore` *before* touching context; injects `≤1,200`-char structural preview (JSON keys/samples or numbered head/tail lines) + `artifact_id`. Recalls exact slices via `read_artifact(json_path / grep / offset+limit)` (`≤6,000` chars). | Replaces whole-blob `retrieve_context` recall (which immediately re-bloats context) with surgical slicing. |
+| **3. In-Loop Near Limit** *(Stub Prune)* | `>= tool_prune_watermark` (`75%` of compaction watermark) | **Zero edits below watermark** (protects KV Cache). Above watermark, keeps latest 2 tool outputs verbatim and replaces older `tool` messages with deterministic `pruned_stub` (never mangles JSON; retains `artifact_id`). | Preserves prefix cache hits instead of mutating or blindly truncating messages every step. |
+| **4. Cross-Turn Near Limit** *(Rolling Compact)* | `>= compaction_watermark` (~83.5% usable, `<180K` on 200K cliffs) or `>= 150` turns | Keeps 3–6 hot turns; folds older turns into a lossless **4-section brief** appended at tail + `<archived_turn_index>`. Zero-cost auto-recall on `"turn N"` / `"第 N 轮"`, on-demand `read_archived_turn`, and automatic archive-only fallback if compaction fails. | Economics-aware trigger + tail-only injection + verbatim turn recall (not destructive sliding truncation). |
+| **5. Hard Overflow** *(`HTTP 400/413`)* | Upstream returns `CONTEXT_OVERFLOW` | Router skips futile key-failover; loop runs emergency stub pruning (`keep_recent_tools=1`) and retries once in-place (saving checkpoint cleanly if nothing left to prune). Heavy exploration can also be isolated upfront via `delegate_subagent`. | Distinguishes overflow from transient failover and recovers automatically before surfacing an error. |
+
+### 3. Zero-Leak Char-Level Stream Firewall + DSML Rescue & 4-Level HTTP 400 Self-Healing
+- **Why:** Real multi-vendor production mixes official APIs with Chinese reasoning models and OpenAI-compatible proxies that leak raw `<think>` / `<｜DSML｜...>` markup or reject parameters inconsistently.
+- **Optimization:** 5-state char-level `StreamMarkupGuard` strips `<think>`, leaked DeepSeek DSML, `<tool_call>`, and fabricated stubs in real time with **zero false positives on math (`x < 10`, `0 < p < 1`)**, and deterministically rescues leaked DSML back into canonical `ToolCall`s. On the wire, `source_provider` tags isolate foreign reasoning blocks across provider switches, while `classify_upstream_400_fallback` auto-heals up to 5 attempts/step (`temperature`, thinking params, `reasoning_content`, `stream=False`, and `tool_choice="none"` history flattening).
+- **vs. AWS Strands:** Eliminates cross-provider reasoning conflicts (`#1993`), raw reasoning/tool tag leaks, and fragile proxy 400 failures out of the box.
+
+### 4. Official SDKs at `max_retries=0` + Zero-Graph `call_id` Idempotency & Built-In FinOps Routing
+- **Why:** Hiding official SDKs behind laggy abstractions breaks vendor features, while letting SDKs retry blindly breaks key rotation and cost failover; meanwhile, parallel-tool interrupts need crash-safe idempotency without DAG boilerplate.
+- **Optimization:** Direct `AsyncOpenAI` / `AsyncAnthropic` / `google.genai.Client` at `max_retries=0` hands full control to `FailoverRouter` (multi-key round-robin, `60s` transient / `10m` auth-billing circuit breakers, live-priced cheapest-first Vision-safe failover, `85%` budget soft-cap economy degrade). Paired with atomic `call_id` `TurnCheckpoint` logs and USD-sliced `economy` subagents (with unused-budget refund & interrupt bubbling), the entire resilience + cost stack lives inside one lightweight Python loop.
+- **vs. AWS Strands:** Delivers production FinOps routing, crash-safe parallel-tool idempotency, and bounded-budget subagents with zero external gateway or graph engine.
 
 ---
 
