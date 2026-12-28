@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/hero-banner.png" alt="OneClick Harness — One Prompt, One API Key, Drop In Your Tool Folder" width="100%" />
+  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/hero-banner.svg" alt="OneClick Harness — One Prompt, One API Key, Drop In Your Tool Folder" width="100%" />
 </p>
 
 <h1 align="center">OneClick Harness (<code>oneclick-harness</code>)</h1>

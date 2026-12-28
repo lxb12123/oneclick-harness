@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/hero-banner.png" alt="OneClick Harness — 一句提示词，一个模型 Key，扔进你的工具文件夹" width="100%" />
+  <img src="https://raw.githubusercontent.com/lxb12123/oneclick-harness/main/assets/hero-banner.zh-CN.svg" alt="OneClick Harness — 一句提示词，一个模型 Key，扔进你的工具文件夹" width="100%" />
 </p>
 
 <h1 align="center">OneClick Harness（<code>oneclick-harness</code>）</h1>

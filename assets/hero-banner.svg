@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 540" width="1280" height="540" role="img" aria-label="OneClick Harness — One Prompt, One API Key, Drop In Your Tool Folder">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#141413" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#141413" flood-opacity="0.045"/>
+    </filter>
+    <filter id="termShadow" x="-4%" y="-6%" width="108%" height="122%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#141413" flood-opacity="0.14"/>
+    </filter>
+    <clipPath id="termClip">
+      <rect x="666" y="268" width="546" height="218" rx="6"/>
+    </clipPath>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+      /* Live status dot subtle breathing ring */
+      @keyframes pulseRing {
+        0%   { r: 3.5px; opacity: 0.75; }
+        65%  { r: 10px; opacity: 0; }
+        100% { r: 10px; opacity: 0; }
+      }
+      .pulse-ring { animation: pulseRing 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
+
+      /* Subtle cursor blink in install box */
+      @keyframes cursorBlink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
+      }
+      .blink { animation: cursorBlink 1.1s steps(1, end) infinite; }
+
+      /* 8-second choreographed harness storyboard */
+      /* 1. Folder scan highlight sweeps rows 1 -> 2 -> 3 (0s .. 2.4s) */
+      @keyframes scanSweep {
+        0%, 3%     { opacity: 0; transform: translateY(0px); }
+        6%, 11%    { opacity: 1; transform: translateY(0px); }
+        14%, 19%   { opacity: 1; transform: translateY(27px); }
+        22%, 27%   { opacity: 1; transform: translateY(54px); }
+        31%, 100%  { opacity: 0; transform: translateY(54px); }
+      }
+      .scan-bar { animation: scanSweep 8s ease-in-out infinite; }
+
+      /* Checkmarks pop in sequentially and stay until cycle reset */
+      @keyframes chk1 {
+        0%, 8%     { opacity: 0; transform: translateX(-4px); }
+        12%, 93%   { opacity: 1; transform: translateX(0); }
+        97%, 100%  { opacity: 0; transform: translateX(0); }
+      }
+      @keyframes chk2 {
+        0%, 16%    { opacity: 0; transform: translateX(-4px); }
+        20%, 93%   { opacity: 1; transform: translateX(0); }
+        97%, 100%  { opacity: 0; transform: translateX(0); }
+      }
+      @keyframes chk3 {
+        0%, 24%    { opacity: 0; transform: translateX(-4px); }
+        28%, 93%   { opacity: 1; transform: translateX(0); }
+        97%, 100%  { opacity: 0; transform: translateX(0); }
+      }
+      .chk-1 { animation: chk1 8s ease-out infinite; }
+      .chk-2 { animation: chk2 8s ease-out infinite; }
+      .chk-3 { animation: chk3 8s ease-out infinite; }
+
+      /* 2. Signal packet travels down the scan connector wire (2.2s .. 3.0s) */
+      @keyframes packetDrop {
+        0%, 27%    { opacity: 0; transform: translateY(0px); }
+        29%        { opacity: 1; transform: translateY(0px); }
+        36%        { opacity: 1; transform: translateY(34px); }
+        39%, 100%  { opacity: 0; transform: translateY(34px); }
+      }
+      .packet { animation: packetDrop 8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+      /* Subtle waiting hint while scan sweeps (0s .. 2.7s) */
+      @keyframes waitHint {
+        0%, 30%    { opacity: 0.7; }
+        34%, 96%   { opacity: 0; }
+        100%       { opacity: 0.7; }
+      }
+      .wait-hint { animation: waitHint 8s ease-out infinite; }
+
+      /* 3. Four live execution events stream in inside the terminal */
+      @keyframes log1 {
+        0%, 34%    { opacity: 0; transform: translateY(5px); }
+        38%, 93%   { opacity: 1; transform: translateY(0); }
+        97%, 100%  { opacity: 0; transform: translateY(0); }
+      }
+      @keyframes log2 {
+        0%, 45%    { opacity: 0; transform: translateY(5px); }
+        49%, 93%   { opacity: 1; transform: translateY(0); }
+        97%, 100%  { opacity: 0; transform: translateY(0); }
+      }
+      @keyframes log3 {
+        0%, 56%    { opacity: 0; transform: translateY(5px); }
+        60%, 93%   { opacity: 1; transform: translateY(0); }
+        97%, 100%  { opacity: 0; transform: translateY(0); }
+      }
+      @keyframes log4 {
+        0%, 69%    { opacity: 0; transform: translateY(5px); }
+        73%, 93%   { opacity: 1; transform: translateY(0); }
+        97%, 100%  { opacity: 0; transform: translateY(0); }
+      }
+      .log-1 { animation: log1 8s ease-out infinite; }
+      .log-2 { animation: log2 8s ease-out infinite; }
+      .log-3 { animation: log3 8s ease-out infinite; }
+      .log-4 { animation: log4 8s ease-out infinite; }
+
+      /* Subtle bottom progress hairline inside terminal */
+      @keyframes progressFill {
+        0%         { transform: scaleX(0); opacity: 0.9; }
+        93%        { transform: scaleX(1); opacity: 0.9; }
+        97%, 100%  { transform: scaleX(1); opacity: 0; }
+      }
+      .progress-bar {
+        transform-box: fill-box;
+        transform-origin: left center;
+        animation: progressFill 8s linear infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pulse-ring, .blink, .scan-bar, .packet, .progress-bar, .wait-hint { animation: none; }
+        .chk-1, .chk-2, .chk-3, .log-1, .log-2, .log-3, .log-4 { animation: none; opacity: 1; }
+        .scan-bar, .packet, .wait-hint { opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- Archival Paper Canvas + Architectural Grid -->
+  <rect width="1280" height="540" fill="#FAF9F5"/>
+  <rect width="1280" height="540" fill="url(#grid)"/>
+
+  <!-- Corner Registration Marks -->
+  <g class="mono" font-size="13" fill="#C9C6BA">
+    <text x="14" y="22">+</text>
+    <text x="1256" y="22">+</text>
+    <text x="14" y="528">+</text>
+    <text x="1256" y="528">+</text>
+  </g>
+
+  <!-- Inner Frame -->
+  <rect x="32" y="24" width="1216" height="492" fill="#FAF9F5" fill-opacity="0.86" stroke="#DFDDD4" stroke-width="1"/>
+  <line x1="32" y1="64" x2="1248" y2="64" stroke="#DFDDD4" stroke-width="1"/>
+
+  <!-- Top Metadata Bar -->
+  <circle class="pulse-ring" cx="58" cy="44" r="3.5" fill="none" stroke="#C84B28" stroke-width="1.2"/>
+  <circle cx="58" cy="44" r="3.5" fill="#C84B28"/>
+  <text x="72" y="48" class="mono" font-size="11" font-weight="600" letter-spacing="1.1" fill="#141413">ONECLICK HARNESS · V0.1.0</text>
+  <text x="1220" y="48" class="mono" font-size="10.5" letter-spacing="1.1" fill="#706E67" text-anchor="end">8-PILLAR AGENT RUNTIME · ZERO GRAPH BOILERPLATE · OFFICIAL SDKS</text>
+
+  <!-- LEFT COLUMN: Brand Name + Crystal-Clear Product Pitch + Install -->
+  <text x="68" y="132" class="mono" font-size="11.5" font-weight="600" letter-spacing="1.5" fill="#C84B28">OPEN-SOURCE PYTHON AI AGENT HARNESS</text>
+
+  <text x="68" y="200" class="sans" font-size="56" font-weight="700" letter-spacing="-1.8" fill="#141413">OneClick Harness</text>
+
+  <text x="68" y="242" class="sans" font-size="20.5" font-weight="600" letter-spacing="-0.3" fill="#141413">One prompt. One API key. Drop in your tool folder.</text>
+
+  <text x="68" y="286" class="sans" font-size="16" fill="#4A4944">A drop-in Python runtime that turns any LLM + your local tools,</text>
+  <text x="68" y="313" class="sans" font-size="16" fill="#4A4944">MCP servers, and skills into a production AI agent — with built-in</text>
+  <text x="68" y="340" class="sans" font-size="16" fill="#4A4944">context control, memory, approvals, and failover. No DAGs. No lock-in.</text>
+
+  <!-- Install Command Box -->
+  <rect x="68" y="388" width="352" height="42" rx="4" fill="#FFFFFF" stroke="#C9C6BA" stroke-width="1"/>
+  <text x="86" y="414" class="mono" font-size="13.5" font-weight="700" fill="#C84B28">$</text>
+  <text x="104" y="414" class="mono" font-size="13" fill="#141413">pip install "oneclick-harness[all]"</text>
+  <rect class="blink" x="394" y="401" width="7" height="16" rx="1" fill="#C84B28"/>
+  <text x="436" y="414" class="mono" font-size="11.5" fill="#706E67">MIT · Python 3.10–3.13</text>
+
+  <!-- RIGHT COLUMN: Live Animated Folder -> Harness Execution -->
+  <!-- Card 1: ./my_tools/ -->
+  <g filter="url(#cardShadow)">
+    <rect x="666" y="92" width="546" height="138" rx="6" fill="#FFFFFF" stroke="#DFDDD4" stroke-width="1"/>
+  </g>
+  <line x1="666" y1="128" x2="1212" y2="128" stroke="#F0EEE6" stroke-width="1"/>
+  <text x="686" y="115" class="mono" font-size="12" font-weight="600" fill="#57554F">./my_tools/</text>
+  <rect x="1076" y="100" width="118" height="20" rx="3" fill="#FBF1ED" stroke="#EBC5B8" stroke-width="1"/>
+  <text x="1135" y="114" class="mono" font-size="9.5" font-weight="600" letter-spacing="0.8" fill="#C84B28" text-anchor="middle">AUTO-DISCOVERED</text>
+
+  <!-- Animated Scan Highlight Sweep -->
+  <rect class="scan-bar" x="676" y="136" width="526" height="24" rx="3" fill="#FBF1ED"/>
+
+  <!-- Folder Tree Rows (explicit x-aligned columns — immune to SVG whitespace collapse) -->
+  <g class="mono" font-size="12.5">
+    <text x="688" y="153" fill="#8C8A82">├──</text>
+    <text x="720" y="153" fill="#141413" font-weight="600">finance.py</text>
+    <text x="816" y="153" fill="#78756E" font-size="11.5"># plain fn → Pydantic schema</text>
+    <text class="chk-1" x="1192" y="153" font-size="11" font-weight="600" fill="#2B6E52" text-anchor="end">✓ schema</text>
+
+    <text x="688" y="180" fill="#8C8A82">├──</text>
+    <text x="720" y="180" fill="#141413" font-weight="600">mcp.json</text>
+    <text x="816" y="180" fill="#78756E" font-size="11.5"># frozen-core deferred MCP</text>
+    <text class="chk-2" x="1192" y="180" font-size="11" font-weight="600" fill="#2B6E52" text-anchor="end">✓ 14 deferred</text>
+
+    <text x="688" y="207" fill="#8C8A82">└──</text>
+    <text x="720" y="207" fill="#141413" font-weight="600">SKILL.md</text>
+    <text x="816" y="207" fill="#78756E" font-size="11.5"># on-demand SOP instructions</text>
+    <text class="chk-3" x="1192" y="207" font-size="11" font-weight="600" fill="#2B6E52" text-anchor="end">✓ lazy SOP</text>
+  </g>
+
+  <!-- Connector Track + Animated Signal Packet -->
+  <line x1="698" y1="230" x2="698" y2="268" stroke="#DFDDD4" stroke-width="1.5"/>
+  <circle class="packet" cx="698" cy="233" r="3.5" fill="#C84B28"/>
+  <text x="714" y="253" class="mono" font-size="11.5" font-weight="600" fill="#C84B28">↓  scan="./my_tools"  ·  zero manual wiring</text>
+
+  <!-- Card 2: Dark Live Terminal -->
+  <g filter="url(#termShadow)">
+    <rect x="666" y="268" width="546" height="218" rx="6" fill="#171716" stroke="#2A2A28" stroke-width="1"/>
+  </g>
+  <g clip-path="url(#termClip)">
+    <!-- Terminal Chrome -->
+    <rect x="666" y="268" width="546" height="28" fill="#1F1F1D"/>
+    <line x1="666" y1="296" x2="1212" y2="296" stroke="#2C2C29" stroke-width="1"/>
+    <circle cx="684" cy="282" r="3.5" fill="#3F3E3A"/>
+    <circle cx="697" cy="282" r="3.5" fill="#3F3E3A"/>
+    <circle cx="710" cy="282" r="3.5" fill="#3F3E3A"/>
+    <text x="1194" y="286" class="mono" font-size="10.5" fill="#8C8A82" text-anchor="end">agent.py  ·  live runtime</text>
+
+    <!-- 2-Line Invocation -->
+    <g class="mono" font-size="11.8">
+      <text x="684" y="317" fill="#EDEBE4">agent = <tspan fill="#9DC4E6">Agent</tspan>(<tspan fill="#A3CFA0">"claude-sonnet-4"</tspan>, api_key=<tspan fill="#A3CFA0">"sk-ant-..."</tspan>,</text>
+      <text x="784" y="336" fill="#EDEBE4">scan=<tspan fill="#A3CFA0">"./my_tools"</tspan>, checkpoint=<tspan fill="#A3CFA0">"./.state"</tspan>)</text>
+      <text x="684" y="356" fill="#EDEBE4">res = agent.<tspan fill="#9DC4E6">run_sync</tspan>(<tspan fill="#A3CFA0">"Audit Q4 margin &amp; refund #42"</tspan>)</text>
+    </g>
+
+    <line x1="684" y1="370" x2="1194" y2="370" stroke="#2A2A27" stroke-width="1"/>
+
+    <!-- Subtle Waiting Prompt During Folder Scan -->
+    <text class="mono wait-hint" x="684" y="392" font-size="11.4" fill="#63615A">⋯ scanning ./my_tools/ for .py tools, mcp.json &amp; SKILL.md</text>
+
+    <!-- Live Streaming Production Events (explicit x columns) -->
+    <g class="mono" font-size="11.4">
+      <g class="log-1">
+        <text x="684" y="392" fill="#9DC4E6">▸ [scan]</text>
+        <text x="774" y="392" fill="#D6D4CC">3 local · 14 MCP deferred (0 cache bust) · 1 skill</text>
+      </g>
+      <g class="log-2">
+        <text x="684" y="415" fill="#E8A87C">▸ [ruler]</text>
+        <text x="774" y="415" fill="#D6D4CC">cliff 200K → cap 180K · KV prefix cache 94% hit</text>
+      </g>
+      <g class="log-3">
+        <text x="684" y="438" fill="#F59E0B">⏸ [gate]</text>
+        <text x="774" y="438" fill="#FDE68A">refund_order(#42, $49) → awaiting approval (cp_8f2a)</text>
+      </g>
+      <g class="log-4">
+        <text x="684" y="461" fill="#6EE7B7">✓ [resume]</text>
+        <text x="774" y="461" fill="#A7F3D0">approved · 0 duplicate calls · $0.0042 · completed</text>
+      </g>
+    </g>
+
+    <!-- Bottom Cycle Progress Hairline -->
+    <rect x="666" y="483" width="546" height="3" fill="#262624"/>
+    <rect class="progress-bar" x="666" y="483" width="546" height="3" fill="#C84B28"/>
+  </g>
+</svg>
