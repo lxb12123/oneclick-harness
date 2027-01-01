@@ -2,7 +2,7 @@
 
 Examples:
     # 1. One-line zero-config start:
-    agent = Agent("deepseek-chat", api_key="sk-...")
+    agent = Agent("deepseek-flash", api_key="sk-...")
     res = agent.run_sync("Analyze this problem")
 
     # 2. Drop in a folder of Python tools + mcp.json + SKILL.md:
@@ -12,7 +12,7 @@ Examples:
     agent = Agent(
         "claude-sonnet-4",
         api_key=["sk-ant-1", "sk-ant-2"],
-        fallbacks=["deepseek-chat", "gemini-2.5-pro"],
+        fallbacks=["deepseek-flash", "gemini-2.5-pro"],
         scan="./my_tools",
         subagent=True,
         checkpoint="./.state",

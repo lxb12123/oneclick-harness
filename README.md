@@ -52,7 +52,7 @@ pip install "oneclick-harness[all]"
 ```python
 from oneclick_harness import Agent
 
-agent = Agent("deepseek-chat", api_key="sk-...")
+agent = Agent("deepseek-flash", api_key="sk-...")
 res = agent.run_sync("Analyze our checkout drop-off rate.")
 print(res.text)
 ```
@@ -62,8 +62,9 @@ print(res.text)
 ```python
 from oneclick_harness import Agent
 
-# Pass plain Python functions (type hints + docstrings -> automatic JSON Schema)
-# OR point `scan=` at any directory containing `.py` tools, Cursor/Claude `mcp.json`, and `SKILL.md`!
+# Pass plain Python functions via `tools=[fn]` (type hints + docstrings -> automatic JSON Schema)
+# OR point `scan=` at any directory containing `@tool` / `__all__` `.py` tools (or pass
+# `auto_expose_unmarked=True`), Cursor/Claude `mcp.json`, and `SKILL.md`!
 agent = Agent(
     "claude-sonnet-4",
     api_key="sk-ant-...",
@@ -90,7 +91,7 @@ def refund_order(order_id: str, amount_usd: float) -> dict:
 agent = Agent(
     "claude-sonnet-4",
     api_key=["sk-ant-1", "sk-ant-2"],              # Multi-key round-robin + circuit breaker
-    fallbacks=["deepseek-chat", "gemini-2.5-pro"], # Cheapest-first live-priced failover
+    fallbacks=["deepseek-flash", "gemini-2.5-pro"], # Cheapest-first live-priced failover
     tools=[fetch_order, refund_order],
     scan="./my_tools",                             # Auto-scan local tools, MCP, Skills
     subagent=True,                                 # Isolated context + budget slicing + economy tier
@@ -223,7 +224,7 @@ OneClick Harness builds on the same clean **control-plane philosophy** populariz
 | **1. Agent Loop** | Single model-driven loop with a 3-phase convergence FSM (`explore → converge → synthesize`, with proxy-safe `tool_choice="none"` flattening) and read/write concurrency (`parallel` reads via `asyncio.gather`, `serial` writes in order). | Same zero-DAG simplicity, plus built-in convergence narrowing (`commit_tool_name`) and read/write concurrency separation. |
 | **2. Context Engineering** | Driven by a live **Dual-Layer Adaptive Ruler** (`models.dev + LiteLLM + 0ms snapshot`), enforcing `min(max_input × rot_ratio, pricing_cliff × 0.90)`, strict **Append-Only 3-slot layout** (static `system` → hot turns → tail dynamic blocks), cache-write ROI planning, and 5-stage overflow defense. | Replaces Strands' static sliding-window / summarization `ConversationManager` with live `200K` pricing-cliff, Context Rot, and `1.25x` cache-write economics awareness. |
 | **3. Memory** | **4-tier memory:** Working/Episodic (4-section rolling brief + `<archived_turn_index>` + zero-cost `"turn N"` recall + `read_archived_turn`), Pinned `<session_facts>` (survives compaction), Externalized Artifact Memory (`ArtifactStore`), and Cross-Session User Memory (pluggable `MemoryBackend` + zero-dep `FileMemoryBackend` + `2s` **Fail-Open** `FailOpenMemoryManager`). | 100% vendor-neutral (no AWS AgentCore Memory / S3 lock-in); strictly **tail-injected** so dynamic memory never busts KV Prefix Cache, and fail-open so outages never crash the loop. |
-| **4. Tools, MCP & Skills** | One-click `scan="./my_tools"` auto-discovery (`.py` plain functions / `@tool` / LangChain & FastMCP duck-typing + Cursor/Claude `mcp.json` + progressive `SKILL.md` via `load_skill`), backed by a **Frozen-Core Deferred Catalog** and native async JSON-RPC 2.0 `MCPClient` (Streamable HTTP/SSE & `stdio`). | Zero manual tool/MCP wiring; freezes top-level `tools` (`≤5–7` core tools) instead of injecting all MCP schemas upfront, preventing prompt bloat and cache busting. |
+| **4. Tools, MCP & Skills** | Direct `tools=[plain_fn]` + one-click `scan="./my_tools"` auto-discovery (`@tool` / `__all__` `.py` tools, LangChain & FastMCP duck-typing, Cursor/Claude `mcp.json`, progressive `SKILL.md` via `load_skill`), backed by a **Frozen-Core Deferred Catalog** and native async JSON-RPC 2.0 `MCPClient` (Streamable HTTP/SSE & `stdio`). | Zero manual tool/MCP wiring; freezes top-level `tools` (`≤5–7` core tools) instead of injecting all MCP schemas upfront, preventing prompt bloat and cache busting. |
 | **5. Control Plane** *(Hooks / Steering / Guardrails)* | 6 typed lifecycle hooks + `@agent.before_tool` decorators, 3-state deterministic `Steering` (`Proceed / Guide / Interrupt`), built-in `ApprovalGateHook` & anti-loop `DuplicateToolCallGuardHook`, protocol-safe `append_harness_steering_note`, and 5-state char-level `StreamMarkupGuard`. | Shares typed hooks & steering ergonomics, while adding protocol-safe steering (preserves intra-turn reasoning chains) and a 0-false-positive `<think>`/DSML stream firewall + rescue parser. |
 | **6. Checkpointing & HITL** | `TurnCheckpoint` persists an atomic per-`call_id` transaction state machine (`pending / completed / awaiting_approval / rejected`) + cached results to disk (`FileCheckpointStore` `.tmp → replace`) after every step; supports `parent_checkpoint_id` replay and nested subagent interrupt bubbling. | Eliminates parallel-batch duplicate re-execution in coarse turn snapshots — guarantees **zero duplicate side-effects** across process restarts without a graph engine. |
 | **7. Subagents** | `delegate_subagent` spawns an isolated empty context, atomically slices `max_steps` & `max_usd` from parent `BudgetSlice` (**refunding unspent USD** on completion), defaults to the cheapest `economy` model tier, caps recursion depth, returns summaries + `artifact_id`s, and bubbles child interrupts. | Prevents unbounded subagent spend with atomic budget slicing + unused-budget refunds, cheapest-tier exploration routing, and seamless nested interrupt bubbling. |

@@ -7,12 +7,12 @@ from oneclick_harness import Agent
 
 def main() -> None:
     # Works with any model + key:
-    #   Agent("deepseek-chat", api_key="sk-...")
+    #   Agent("deepseek-flash", api_key="sk-...")
     #   Agent("claude-sonnet-4", api_key="sk-ant-...")
     #   Agent("gpt-5", api_key="sk-...")
     #   Agent("gemini-2.5-pro", api_key="AIza...")
     agent = Agent(
-        "deepseek-chat",
+        "deepseek-flash",
         api_key=os.environ.get("DEEPSEEK_API_KEY", "sk-your-key"),
     )
 

@@ -22,7 +22,7 @@ async def main() -> None:
     agent = Agent(
         "claude-sonnet-4",
         api_key=os.environ.get("ANTHROPIC_API_KEY", "sk-ant-demo"),
-        fallbacks=["deepseek-chat", "gemini-2.5-pro"],  # Cheapest healthy model picked first on failover
+        fallbacks=["deepseek-flash", "gemini-2.5-pro"],  # Cheapest healthy model picked first on failover
         tools=[lookup_order, issue_refund],
         subagent=True,
         checkpoint="./.state",

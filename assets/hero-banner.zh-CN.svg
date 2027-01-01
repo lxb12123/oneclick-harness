@@ -170,7 +170,7 @@
   <g class="mono" font-size="12.5">
     <text x="688" y="153" fill="#8C8A82">├──</text>
     <text x="720" y="153" fill="#141413" font-weight="600">finance.py</text>
-    <text x="816" y="153" class="sans" fill="#78756E" font-size="12"># 普通函数自动生成 Schema</text>
+    <text x="816" y="153" class="sans" fill="#78756E" font-size="12"># @tool 函数自动生成 Schema</text>
     <text class="chk-1" x="1192" y="153" font-size="11" font-weight="600" fill="#2B6E52" text-anchor="end">✓ schema</text>
 
     <text x="688" y="180" fill="#8C8A82">├──</text>

@@ -52,7 +52,7 @@ pip install "oneclick-harness[all]"
 ```python
 from oneclick_harness import Agent
 
-agent = Agent("deepseek-chat", api_key="sk-...")
+agent = Agent("deepseek-flash", api_key="sk-...")
 res = agent.run_sync("分析这个转化漏斗的瓶颈在哪里")
 print(res.text)
 ```
@@ -62,8 +62,8 @@ print(res.text)
 ```python
 from oneclick_harness import Agent
 
-# 传普通 Python 函数（自动读类型注解 + docstring 生成 Schema），
-# 或直接传 `scan="./my_tools"`：一键递归扫出全部 Python 工具 + mcp.json + SKILL.md！
+# 可直接 `tools=[fn]` 传普通 Python 函数（自动读类型注解 + docstring 生成 Schema），
+# 或传 `scan="./my_tools"` 一键递归扫出带 `@tool` / `__all__` 的 `.py` 工具（扫普通函数加 `auto_expose_unmarked=True`）+ mcp.json + SKILL.md！
 agent = Agent(
     "claude-sonnet-4",
     api_key="sk-ant-...",
@@ -90,7 +90,7 @@ def refund_order(order_id: str, amount_usd: float) -> dict:
 agent = Agent(
     "claude-sonnet-4",
     api_key=["sk-ant-1", "sk-ant-2"],              # 多 Key 轮询 + 熔断冷却
-    fallbacks=["deepseek-chat", "gemini-2.5-pro"], # 故障时按实时单价最便宜优先分流
+    fallbacks=["deepseek-flash", "gemini-2.5-pro"], # 故障时按实时单价最便宜优先分流
     tools=[fetch_order, refund_order],
     scan="./my_tools",                             # 一键扫描本地工具 + MCP + Skills
     subagent=True,                                 # 上下文隔离 + 预算切片 + 经济模型探索
@@ -190,7 +190,7 @@ OneClick Harness 继承了 **AWS Strands Agents** 最干净的**控制面范式*
 | **1. 执行主循环**<br>*(Agent Loop)* | 极简单主循环 + 三阶段收敛 FSM（`explore → converge → synthesize`，遇拒收 `tool_choice="none"` 的代理自动扁平化历史）+ 读写并发调度（`parallel` 只读 `asyncio.gather` 并发，`serial` 写操作严格串行）。 | 保留同样的零 DAG 简洁度，新增收敛收窄阶段（`commit_tool_name`）与显式读写并发隔离。 |
 | **2. 上下文工程**<br>*(Context Engineering)* | 由实时**双层自适应标尺**（`models.dev + LiteLLM + 0ms 快照`）驱动，自动算清 `min(max_input × rot_ratio, pricing_cliff × 0.90)`；严格 **Append-Only 三槽布局**（静态 `system` → 热轮 → 尾部动态块）+ 缓存经济学规划 + 五级防爆体系。 | 用实时 `200K` 价格悬崖、Context Rot 与 `1.25x` 缓存写入收益精算，替代 Strands 的静态滑窗/摘要 `ConversationManager`。 |
 | **3. 记忆系统**<br>*(Memory)* | **四层记忆体系：** 工作/情景记忆（4 段滚动简报 + `<archived_turn_index>` + 零成本「第 N 轮」原文召回 + `read_archived_turn`）、会话固定事实 `<session_facts>`（跨压缩透传）、外部物化记忆 `ArtifactStore`、以及跨会话长期记忆（可插拔 `MemoryBackend` + 零依赖 `FileMemoryBackend` + `2s` **Fail-Open** `FailOpenMemoryManager`）。 | 100% 供应商中立（无 AWS AgentCore Memory / S3 绑定）；记忆统一**尾部注入**绝不破坏 KV 前缀缓存，且 Fail-Open 保证记忆库宕机永不拖垮主循环。 |
-| **4. 工具、MCP 与技能**<br>*(Tools / MCP / Skills)* | `scan="./my_tools"` 一键扫描（普通 `.py` 函数 / `@tool` / LangChain & FastMCP 鸭子类型 + Cursor/Claude `mcp.json` + 渐进披露 `SKILL.md` 按需 `load_skill`）；底层配**冻结核心延迟目录**与轻量异步 JSON-RPC 2.0 `MCPClient`（Streamable HTTP/SSE & `stdio`）。 | 告别手动拼装；顶层 `tools` 永远冻结（`≤5–7` 个核心工具）而非全量灌入 MCP，彻底避免提示词膨胀与缓存击穿。 |
+| **4. 工具、MCP 与技能**<br>*(Tools / MCP / Skills)* | 支持 `tools=[普通函数]` 直传，也支持 `scan="./my_tools"` 一键扫描（`@tool` / `__all__` 的 `.py` 工具、LangChain & FastMCP 鸭子类型、Cursor/Claude `mcp.json` 与渐进披露 `SKILL.md` 按需 `load_skill`）；底层配**冻结核心延迟目录**与轻量异步 JSON-RPC 2.0 `MCPClient`（Streamable HTTP/SSE & `stdio`）。 | 告别手动拼装；顶层 `tools` 永远冻结（`≤5–7` 个核心工具）而非全量灌入 MCP，彻底避免提示词膨胀与缓存击穿。 |
 | **5. 确定性控制面**<br>*(Hooks / Steering / Guardrails)* | 6 生命周期 Hook + `@agent.before_tool` 装饰器、三态确定性 `Steering`（`Proceed / Guide / Interrupt`）、内置 `ApprovalGateHook` 与防死循环 `DuplicateToolCallGuardHook`、协议安全注记 `append_harness_steering_note`、以及 5 状态字符级 `StreamMarkupGuard`。 | 沿用类型化 Hook 与 Steering 体验，额外补齐不破坏轮内推理链的协议安全纠偏，以及零误杀数学不等式的 `<think>`/DSML 流式防火墙与打捞器。 |
 | **6. 状态持久化与人工介入**<br>*(Checkpointing & HITL)* | `TurnCheckpoint` 每步原子落盘（`FileCheckpointStore` `.tmp → replace`）单轮 `call_id` 级状态机（`pending / completed / awaiting_approval / rejected`）与结果缓存；支持 `parent_checkpoint_id` 回放链与子代理嵌套中断冒泡。 | 解决粗粒度快照在并行工具批中断恢复时重复执行已成功工具的隐患——无需 DAG 图引擎即可实现**跨进程零副作用幂等续跑**。 |
 | **7. 子代理隔离**<br>*(Subagents)* | `delegate_subagent` 开独立空上下文消化重型调研，从父级 `BudgetSlice` 原子切出 `max_steps` 与 `max_usd`（完成后**退还未花完的美元余额**），默认用最便宜 `economy` 档探索、限递归深度、只回传摘要与 `artifact_id`，并支持中断冒泡。 | 用原子预算切片 + 余额退还 + 经济档探索路由 + 无损中断冒泡，彻底杜绝子代理无上限烧钱。 |
